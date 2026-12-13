@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Mundo Pixel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #1a1a2e;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Courier New', Courier, monospace;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        /* El escenario donde va el fondo */
+        #escenario {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background-image: url('fondo.png');
+            background-size: cover;
+            background-position: center;
+            border: 4px solid #4a4e69;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            image-rendering: pixelated; /* Mantiene los píxeles súper nítidos */
+        }
+
+        /* Tu personaje */
+        #personaje {
+            position: absolute;
+            width: 80px;  /* Puedes ajustar el tamaño si lo ves muy grande o chiquito */
+            height: 80px;
+            background-image: url('quieto_abajo.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            image-rendering: pixelated;
+            mix-blend-mode: multiply; /* Vuelve transparente el fondo blanco de los sprites */
+            transition: transform 0.05s linear;
+        }
+
+        .controles {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #a8dadc;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="escenario">
+        <div id="personaje"></div>
+    </div>
+
+    <div class="controles">
+        Usa las <strong>Flechas del teclado</strong> o <strong>W A S D</strong> para caminar por el espacio 🚂✨
+    </div>
+
+    <script>
+        const escenario = document.getElementById('escenario');
+        const personaje = document.getElementById('personaje');
+
+        // Posición inicial en el centro del mapa
+        let posX = 360;
+        let posY = 260;
+        const velocidad = 4;
+
+        // Estado del personaje
+        let direccion = 'abajo';
+        let caminando = false;
+        let pasoAlterno = false;
+        let contadorPasos = 0;
+
+        // Registro de teclas presionadas
+        const teclas = {};
+
+        // Diccionario con los nombres de tus imágenes
+        const sprites = {
+            abajo: { quieto: 'quieto_abajo.png', camina: 'camina_abajo.png' },
+            arriba: { quieto: 'quieto_arriba.png', camina: 'camina_arriba.png' },
+            izquierda: { quieto: 'quieto_izquierda.png', camina: 'camina_izquierda.png' },
+            derecha: { quieto: 'quieto_derecha.png', camina: 'camina_derecha.png' }
+        };
+
+        // Escuchar cuando presionas o sueltas una tecla
+        window.addEventListener('keydown', (e) => {
+            teclas[e.key.toLowerCase()] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            teclas[e.key.toLowerCase()] = false;
+        });
+
+        function actualizarJuego() {
+            let moviendo = false;
+
+            // Revisar movimiento y límites del escenario
+            if (teclas['arrowup'] || teclas['w']) {
+                if (posY > 0) posY -= velocidad;
+                direccion = 'arriba';
+                moviendo = true;
+            }
+            if (teclas['arrowdown'] || teclas['s']) {
+                if (posY < escenario.clientHeight - personaje.clientHeight) posY += velocidad;
+                direccion = 'abajo';
+                moviendo = true;
+            }
+            if (teclas['arrowleft'] || teclas['a']) {
+                if (posX > 0) posX -= velocidad;
+                direccion = 'izquierda';
+                moviendo = true;
+            }
+            if (teclas['arrowright'] || teclas['d']) {
+                if (posX < escenario.clientWidth - personaje.clientWidth) posX += velocidad;
+                direccion = 'derecha';
+                moviendo = true;
+            }
+
+            // Actualizar posición en pantalla
+            personaje.style.left = posX + 'px';
+            personaje.style.top = posY + 'px';
+
+            // Animación de caminar (alterna entre quieto y paso cada 10 fotogramas)
+            if (moviendo) {
+                contadorPasos++;
+                if (contadorPasos >= 10) {
+                    pasoAlterno = !pasoAlterno;
+                    contadorPasos = 0;
+                }
+                const imagenActual = pasoAlterno ? sprites[direccion].camina : sprites[direccion].quieto;
+                personaje.style.backgroundImage = `url('${imagenActual}')`;
+            } else {
+                contadorPasos = 0;
+                pasoAlterno = false;
+                personaje.style.backgroundImage = `url('${sprites[direccion].quieto}')`;
+            }
+
+            // Repetir el ciclo suavemente
+            requestAnimationFrame(actualizarJuego);
+        }
+
+        // ¡Arrancamos el tren!
+        actualizarJuego();
+    </script>
+
+</body>
+</html>
